@@ -1,6 +1,8 @@
 ﻿using DevExpress.UserSkins;
 using DevExpress.LookAndFeel;
 using System;
+using System.Globalization;
+using DevExpress.XtraEditors.Controls;
 using System.Windows.Forms;
 
 namespace PersonelServisOtomasyonu
@@ -10,6 +12,8 @@ namespace PersonelServisOtomasyonu
         [STAThread]
         static void Main()
         {
+            CultureInfo.CurrentCulture = CultureInfo.DefaultThreadCurrentCulture = new CultureInfo("tr-TR");
+            Localizer.Active = new TurkceYerellestirici();
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
 
@@ -25,8 +29,8 @@ namespace PersonelServisOtomasyonu
 
             // ---------------------------------------------
 
-            VeritabaniYoneticisi.VeritabaniKur();
-            Application.Run(new Form1());
+            Application.ThreadException += (gonderen, olay) => HataYonetimi.Goster(olay.Exception);
+            if (HataYonetimi.Dene(VeritabaniYoneticisi.VeritabaniKur)) Application.Run(new Form1());
         }
     }
 }

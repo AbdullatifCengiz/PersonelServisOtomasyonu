@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Drawing;
 using System.Windows.Forms;
-using System.Data.SQLite;
 using DevExpress.XtraEditors;
 
 namespace PersonelServisOtomasyonu
@@ -96,57 +95,22 @@ namespace PersonelServisOtomasyonu
 
         void PlakalariDoldur()
         {
-            using (SQLiteConnection baglanti = new SQLiteConnection(VeritabaniYoneticisi.BaglantiCumlesi))
-            {
-                baglanti.Open();
-                using (SQLiteCommand cmd = new SQLiteCommand("SELECT Plaka FROM Araclar", baglanti))
-                {
-                    using (SQLiteDataReader dr = cmd.ExecuteReader())
-                    {
-                        while (dr.Read())
-                        {
-                            cmbPlaka.Properties.Items.Add(dr["Plaka"].ToString());
-                        }
-                    }
-                }
-            }
+            cmbPlaka.Properties.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.DisableTextEditor;
+            cmbPlaka.Properties.Items.AddRange(new AracDeposu().Listele());
         }
 
         private void BtnKaydet_Click(object sender, EventArgs e)
         {
-            if (cmbPlaka.Text == "" || txtTutar.Text == "")
-            {
-                XtraMessageBox.Show("Lütfen plaka ve tutar giriniz!", "Eksik Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-
-            using (SQLiteConnection baglanti = new SQLiteConnection(VeritabaniYoneticisi.BaglantiCumlesi))
-            {
-                try
-                {
-                    baglanti.Open();
-                    string sorgu = @"INSERT INTO Giderler (GiderTuru, AracPlaka, Tutar, Tarih, Aciklama) 
-                                     VALUES (@p1, @p2, @p3, @p4, @p5)";
-
-                    using (SQLiteCommand cmd = new SQLiteCommand(sorgu, baglanti))
-                    {
-                        cmd.Parameters.AddWithValue("@p1", _giderTuru); // Yakıt, Bakım vb.
-                        cmd.Parameters.AddWithValue("@p2", cmbPlaka.Text);
-                        cmd.Parameters.AddWithValue("@p3", decimal.Parse(txtTutar.Text));
-                        cmd.Parameters.AddWithValue("@p4", dateTarih.DateTime.ToString("yyyy-MM-dd"));
-                        cmd.Parameters.AddWithValue("@p5", txtAciklama.Text);
-
-                        cmd.ExecuteNonQuery();
-                    }
-
-                    XtraMessageBox.Show($"{_giderTuru} kaydı başarıyla eklendi.", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    this.Close();
-                }
-                catch (Exception ex)
-                {
-                    XtraMessageBox.Show("Hata: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                }
-            }
+            if (HataYonetimi.Dene(Kaydet)) Close();
         }
+
+        private void Kaydet() => new GiderDeposu().Ekle(new Gider
+        {
+            Tur = _giderTuru,
+            Tarih = dateTarih.DateTime,
+            Tutar = Convert.ToDecimal(txtTutar.EditValue),
+            Aciklama = txtAciklama.Text,
+            AracId = (cmbPlaka.SelectedItem as Arac)?.Id
+        });
     }
 }

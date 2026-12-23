@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Drawing;
 using System.Windows.Forms;
-using System.Data.SQLite;
 using DevExpress.XtraEditors;
 
 namespace PersonelServisOtomasyonu
@@ -32,7 +31,7 @@ namespace PersonelServisOtomasyonu
 
             // 1. İkon ve Başlık (Yeşil Renkli)
             LabelControl lblBaslik = new LabelControl();
-            lblBaslik.Text = "💰 " + _gelirTuru;
+            lblBaslik.Text = "" + _gelirTuru;
             lblBaslik.Appearance.Font = new Font("Segoe UI", 14, FontStyle.Bold);
             lblBaslik.Appearance.ForeColor = Color.SeaGreen; // Deniz Yeşili
             lblBaslik.Location = new Point(20, y);
@@ -72,29 +71,15 @@ namespace PersonelServisOtomasyonu
 
         private void BtnKaydet_Click(object sender, EventArgs e)
         {
-            if (string.IsNullOrEmpty(txtTutar.Text))
-            {
-                XtraMessageBox.Show("Lütfen tutar giriniz!", "Eksik", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-
-            using (SQLiteConnection baglanti = new SQLiteConnection(VeritabaniYoneticisi.BaglantiCumlesi))
-            {
-                baglanti.Open();
-                // Veriyi Gelirler tablosuna ekle
-                string sorgu = "INSERT INTO Gelirler (Tarih, GelirTuru, Tutar, Aciklama) VALUES (@p1, @p2, @p3, @p4)";
-                using (SQLiteCommand cmd = new SQLiteCommand(sorgu, baglanti))
-                {
-                    cmd.Parameters.AddWithValue("@p1", dateTarih.DateTime.ToString("yyyy-MM-dd"));
-                    cmd.Parameters.AddWithValue("@p2", _gelirTuru);
-                    // "₺" işaretini temizleyip sayıya çevir
-                    cmd.Parameters.AddWithValue("@p3", Convert.ToDecimal(txtTutar.Text.Replace("₺", "").Trim()));
-                    cmd.Parameters.AddWithValue("@p4", txtAciklama.Text);
-                    cmd.ExecuteNonQuery();
-                }
-            }
-            XtraMessageBox.Show("Gelir başarıyla kasaya işlendi! 🤑", "İşlem Tamam", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            this.Close();
+            if (HataYonetimi.Dene(Kaydet)) Close();
         }
+
+        private void Kaydet() => new GelirDeposu().Ekle(new Gelir
+        {
+            Tur = _gelirTuru,
+            Tarih = dateTarih.DateTime,
+            Tutar = Convert.ToDecimal(txtTutar.EditValue),
+            Aciklama = txtAciklama.Text
+        });
     }
 }

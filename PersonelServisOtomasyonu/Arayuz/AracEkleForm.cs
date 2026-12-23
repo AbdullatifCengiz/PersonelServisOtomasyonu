@@ -2,16 +2,31 @@
 using System.Drawing;
 using System.Windows.Forms;
 using DevExpress.XtraEditors;
-using System.Data.SQLite;
 
 namespace PersonelServisOtomasyonu
 {
     public partial class AracEkleForm : DevExpress.XtraEditors.XtraForm
     {
-        public AracEkleForm()
+        private readonly Arac _arac;
+
+        public AracEkleForm() : this(null) { }
+
+        public AracEkleForm(Arac arac)
         {
             InitializeComponent();
             ModernTasarimiUygula(); // Form açılınca tasarımı giydir
+            _arac = arac ?? new Arac();
+            if (arac != null) BilgileriDoldur();
+        }
+
+        private void BilgileriDoldur()
+        {
+            Text = "ARAÇ DÜZENLE";
+            txtPlaka.Text = _arac.Plaka;
+            txtKapasite.EditValue = _arac.Kapasite;
+            txtSurucu.Text = _arac.SurucuAdi;
+            txtTelefon.Text = _arac.SurucuTelefon;
+            cmbBolge.Text = _arac.GuzergahBolgesi;
         }
 
         private void ModernTasarimiUygula()
@@ -80,7 +95,7 @@ namespace PersonelServisOtomasyonu
             cmbBolge.Location = new Point(sol, y + (araBosluk * 4) + 25);
             cmbBolge.Size = new Size(genislik, yukseklik);
             // Mahaleleri kodla dolduralım (Kolaylık olsun)
-            cmbBolge.Properties.Items.AddRange(new string[] { "Çaydaçıra", "Abdullahpaşa", "Doğukent", "Sürsürü", "Cumhuriyet", "Ataşehir" });
+            cmbBolge.Properties.Items.AddRange(Tanimlar.Mahalleler);
 
             // 6. KAYDET BUTONU
             btnKaydet.Dock = DockStyle.None;
@@ -117,41 +132,23 @@ namespace PersonelServisOtomasyonu
             arac.Properties.ContextImage = null;
         }
 
-        // --- KAYDETME İŞLEMİ ---
         private void btnKaydet_Click(object sender, EventArgs e)
         {
-            if (string.IsNullOrEmpty(txtPlaka.Text) || string.IsNullOrEmpty(txtKapasite.Text) || string.IsNullOrEmpty(cmbBolge.Text))
-            {
-                XtraMessageBox.Show("Lütfen Plaka, Kapasite ve Bölge alanlarını doldurun!", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
+            if (HataYonetimi.Dene(Kaydet)) Close();
+        }
 
-            using (SQLiteConnection baglanti = new SQLiteConnection(VeritabaniYoneticisi.BaglantiCumlesi))
-            {
-                try
-                {
-                    baglanti.Open();
-                    string sorgu = "INSERT INTO Araclar (Plaka, Kapasite, SurucuAdi, SurucuTelefon, GuzergahBolgesi, DoluKoltuk) VALUES (@p1, @p2, @p3, @p4, @p5, 0)";
+        private void Kaydet()
+        {
+            int.TryParse(txtKapasite.Text, out int kapasite);
+            _arac.Plaka = txtPlaka.Text;
+            _arac.Kapasite = kapasite;
+            _arac.SurucuAdi = txtSurucu.Text;
+            _arac.SurucuTelefon = txtTelefon.Text;
+            _arac.GuzergahBolgesi = cmbBolge.Text;
 
-                    using (SQLiteCommand cmd = new SQLiteCommand(sorgu, baglanti))
-                    {
-                        cmd.Parameters.AddWithValue("@p1", txtPlaka.Text);
-                        cmd.Parameters.AddWithValue("@p2", int.Parse(txtKapasite.Text)); // Sayıya çevir
-                        cmd.Parameters.AddWithValue("@p3", txtSurucu.Text);
-                        cmd.Parameters.AddWithValue("@p4", txtTelefon.Text);
-                        cmd.Parameters.AddWithValue("@p5", cmbBolge.Text);
-
-                        cmd.ExecuteNonQuery();
-                    }
-
-                    XtraMessageBox.Show("Yeni araç filoya eklendi! 🚌", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    this.Close();
-                }
-                catch (Exception ex)
-                {
-                    XtraMessageBox.Show("Hata oluştu: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                }
-            }
+            var depo = new AracDeposu();
+            if (_arac.Id == 0) depo.Ekle(_arac);
+            else depo.Guncelle(_arac);
         }
     }
 }

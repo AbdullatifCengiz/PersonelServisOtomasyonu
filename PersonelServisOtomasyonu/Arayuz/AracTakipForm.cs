@@ -2,7 +2,6 @@
 using System.Data;
 using System.Drawing;
 using System.Windows.Forms;
-using System.Data.SQLite;
 using DevExpress.XtraEditors;
 
 namespace PersonelServisOtomasyonu
@@ -30,6 +29,7 @@ namespace PersonelServisOtomasyonu
             simulasyonZamanlayici.Interval = 1000;
             simulasyonZamanlayici.Tick += SimulasyonZamanlayici_Tick;
             simulasyonZamanlayici.Start();
+            FormClosed += (s, e) => simulasyonZamanlayici.Dispose();
         }
 
         void ArayuzuHazirla()
@@ -44,7 +44,7 @@ namespace PersonelServisOtomasyonu
 
             // Başlık Etiketi
             LabelControl lblBaslik = new LabelControl();
-            lblBaslik.Text = "📡 CANLI GPS VERİ AKIŞI";
+            lblBaslik.Text = "CANLI GPS VERİ AKIŞI";
             lblBaslik.Appearance.Font = new Font("Segoe UI", 16, FontStyle.Bold);
             lblBaslik.Appearance.ForeColor = Color.LimeGreen;
             lblBaslik.Location = new Point(20, 15);
@@ -88,20 +88,9 @@ namespace PersonelServisOtomasyonu
             dtAraclar.Columns.Add("Durum");
             dtAraclar.Columns.Add("SonGuncelleme");
 
-            using (SQLiteConnection baglanti = new SQLiteConnection(VeritabaniYoneticisi.BaglantiCumlesi))
-            {
-                baglanti.Open();
-                using (SQLiteCommand cmd = new SQLiteCommand("SELECT Plaka, SurucuAdi FROM Araclar", baglanti))
-                {
-                    using (SQLiteDataReader dr = cmd.ExecuteReader())
-                    {
-                        while (dr.Read())
-                        {
-                            dtAraclar.Rows.Add(dr["Plaka"], dr["SurucuAdi"], 0, "MERKEZ", "BEKLİYOR", DateTime.Now.ToLongTimeString());
-                        }
-                    }
-                }
-            }
+            foreach (Arac arac in new AracDeposu().Listele())
+                dtAraclar.Rows.Add(arac.Plaka, arac.SurucuAdi, 0, "MERKEZ", "BEKLİYOR", DateTime.Now.ToLongTimeString());
+
             gridControl.DataSource = dtAraclar;
 
             // Sütun genişliklerini ayarla (Veri geldikten sonra)
@@ -121,11 +110,11 @@ namespace PersonelServisOtomasyonu
 
                     if (yeniHiz == 0)
                     {
-                        satir["Durum"] = "🔴 DURUYOR";
+                        satir["Durum"] = "DURUYOR";
                     }
                     else
                     {
-                        satir["Durum"] = "🟢 HAREKETLİ";
+                        satir["Durum"] = "HAREKETLİ";
                         satir["Konum"] = mahalleler[rastgele.Next(mahalleler.Length)] + " Mevkii";
                     }
                     satir["SonGuncelleme"] = DateTime.Now.ToLongTimeString();

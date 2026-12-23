@@ -54,6 +54,7 @@
             btnGelirEkstra = new DevExpress.XtraBars.BarButtonItem();
             btnGelirReklam = new DevExpress.XtraBars.BarButtonItem();
             btnGelirDiger = new DevExpress.XtraBars.BarButtonItem();
+            btnAsistan = new DevExpress.XtraBars.BarButtonItem();
             tabYonetim = new DevExpress.XtraBars.Ribbon.RibbonPage();
             grpOperasyon = new DevExpress.XtraBars.Ribbon.RibbonPageGroup();
             tabKayitIslemleri = new DevExpress.XtraBars.Ribbon.RibbonPage();
@@ -74,10 +75,10 @@
             // 
             ribbonControl1.EmptyAreaImageOptions.ImagePadding = new System.Windows.Forms.Padding(35, 37, 35, 37);
             ribbonControl1.ExpandCollapseItem.Id = 0;
-            ribbonControl1.Items.AddRange(new DevExpress.XtraBars.BarItem[] { ribbonControl1.ExpandCollapseItem, btnYoklama, btnGuzergah, btnHarita, btnPersonelEkle, btnPersonelListesi, btnAracEkle, btnAracListesi, btnRaporGuzergah, btnRaporMaliyet, btnYonetimPaneli, btnGiderYakit, btnGiderBakim, btnGiderKaza, btnGiderCeza, btnGiderMaas, btnGiderDiger, btnFabrikaAyarlari, btnFabrikaListesi, btnFabrikaEkle, btnGelirHakedis, btnGelirEkstra, btnGelirReklam, btnGelirDiger });
+            ribbonControl1.Items.AddRange(new DevExpress.XtraBars.BarItem[] { ribbonControl1.ExpandCollapseItem, btnYoklama, btnGuzergah, btnHarita, btnPersonelEkle, btnPersonelListesi, btnAracEkle, btnAracListesi, btnRaporGuzergah, btnRaporMaliyet, btnYonetimPaneli, btnGiderYakit, btnGiderBakim, btnGiderKaza, btnGiderCeza, btnGiderMaas, btnGiderDiger, btnFabrikaAyarlari, btnFabrikaListesi, btnFabrikaEkle, btnGelirHakedis, btnGelirEkstra, btnGelirReklam, btnGelirDiger, btnAsistan });
             ribbonControl1.Location = new System.Drawing.Point(0, 0);
             ribbonControl1.Margin = new System.Windows.Forms.Padding(4);
-            ribbonControl1.MaxItemId = 24;
+            ribbonControl1.MaxItemId = 25;
             ribbonControl1.Name = "ribbonControl1";
             ribbonControl1.OptionsMenuMinWidth = 385;
             ribbonControl1.Pages.AddRange(new DevExpress.XtraBars.Ribbon.RibbonPage[] { tabYonetim, tabKayitIslemleri, tabRaporlar, ribbonPage1 });
@@ -301,6 +302,14 @@
             btnGelirDiger.RibbonStyle = DevExpress.XtraBars.Ribbon.RibbonItemStyles.Large;
             btnGelirDiger.ItemClick += btnGelirDiger_ItemClick;
             // 
+            // btnAsistan
+            // 
+            btnAsistan.Caption = "Yapay Zekâ Asistanı";
+            btnAsistan.Id = 24;
+            btnAsistan.Name = "btnAsistan";
+            btnAsistan.RibbonStyle = DevExpress.XtraBars.Ribbon.RibbonItemStyles.Large;
+            btnAsistan.ItemClick += btnAsistan_ItemClick;
+            // 
             // tabYonetim
             // 
             tabYonetim.Groups.AddRange(new DevExpress.XtraBars.Ribbon.RibbonPageGroup[] { grpOperasyon });
@@ -313,6 +322,7 @@
             grpOperasyon.ItemLinks.Add(btnYoklama);
             grpOperasyon.ItemLinks.Add(btnGuzergah);
             grpOperasyon.ItemLinks.Add(btnHarita);
+            grpOperasyon.ItemLinks.Add(btnAsistan);
             grpOperasyon.Name = "grpOperasyon";
             grpOperasyon.Text = "Operasyon";
             // 
@@ -444,6 +454,7 @@
         private DevExpress.XtraBars.BarButtonItem btnGelirEkstra;
         private DevExpress.XtraBars.BarButtonItem btnGelirReklam;
         private DevExpress.XtraBars.BarButtonItem btnGelirDiger;
+        private DevExpress.XtraBars.BarButtonItem btnAsistan;
     }
 }
 
