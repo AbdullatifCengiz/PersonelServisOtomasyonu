@@ -361,3 +361,6 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+# Kurulum ve yerel veri
+kurulum/*.exe
+*.db
