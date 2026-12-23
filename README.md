@@ -47,3 +47,7 @@ Veritabanı `%LocalAppData%\PersonelServisOtomasyonu\ServisOtomasyon.db` dosyas�
 dotnet publish PersonelServisOtomasyonu -c Release -r win-x64 --self-contained -o publish
 makensis kurulum/kurulum.nsi
 ```
+
+---
+
+Geliştiren: [Abdüllatif Cengiz](https://abdullatifcengiz.com/)
